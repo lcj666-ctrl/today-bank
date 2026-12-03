@@ -8,10 +8,13 @@ import com.alibaba.dashscope.common.Role;
 import com.alibaba.dashscope.exception.ApiException;
 import com.alibaba.dashscope.exception.NoApiKeyException;
 import com.alibaba.dashscope.exception.UploadFileException;
+import com.aipaint.service.AiModelConfigService;
 import com.alibaba.dashscope.utils.Constants;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -28,6 +31,24 @@ public class AiViewCoverGenerateUtil {
         Constants.baseHttpApiUrl = "https://dashscope.aliyuncs.com/api/v1";
     }
 
+    /** 识图模型在配置表中的键 */
+    public static final String KEY_VIEW_MODEL = "view_model";
+
+    /** 识图模型名称，启动时从 ai_model_config 表加载，未配置时使用默认值 */
+    private static String AI_VIEW_MODEL = "qwen3.7-plus";
+
+    @Autowired
+    private AiModelConfigService aiModelConfigService;
+
+    @PostConstruct
+    public void init() {
+        String modelName = aiModelConfigService.getModelName(KEY_VIEW_MODEL);
+        if (modelName != null && !modelName.isEmpty()) {
+            AI_VIEW_MODEL = modelName;
+        }
+        log.info("识图模型配置加载完成: {}", AI_VIEW_MODEL);
+    }
+
     public static String simpleMultiModalConversationCall(String drawingUrl)
             throws ApiException, NoApiKeyException, UploadFileException {
         MultiModalConversation conv = new MultiModalConversation();
@@ -40,7 +61,7 @@ public class AiViewCoverGenerateUtil {
                 // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
 //                .apiKey(System.getenv("DASHSCOPE_VIEW_API_KEY"))
                 .apiKey("sk-d98a10f4d8834ba3af3f0efa60216a76")
-                .model("qwen3.7-plus")  // 此处以qwen3.5-plus为例，可按需更换模型名称。模型列表：https://help.aliyun.com/zh/model-studio/models
+                .model(AI_VIEW_MODEL)  // 从 ai_model_config 表按 view_model 键读取，可在数据库中直接更换模型
                 .messages(Arrays.asList(userMessage))
                 .build();
         MultiModalConversationResult result = conv.call(param);

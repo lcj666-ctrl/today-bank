@@ -71,4 +71,24 @@ CREATE TABLE `user`  (
                          UNIQUE INDEX `uk_openid`(`openid`, `phone_number`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户表' ROW_FORMAT = Dynamic;
 
+-- ----------------------------
+-- Table structure for ai_model_config
+-- ----------------------------
+DROP TABLE IF EXISTS `ai_model_config`;
+CREATE TABLE `ai_model_config`  (
+                                    `id` bigint(0) NOT NULL AUTO_INCREMENT COMMENT '配置ID',
+                                    `config_key` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '配置键，如 view_model（识图模型）',
+                                    `model_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模型名称，如 qwen3.7-plus',
+                                    `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
+                                    `create_time` datetime(0) NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
+                                    `update_time` datetime(0) NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
+                                    PRIMARY KEY (`id`) USING BTREE,
+                                    UNIQUE INDEX `uk_config_key`(`config_key`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'AI模型配置表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of ai_model_config
+-- ----------------------------
+INSERT INTO `ai_model_config` (`config_key`, `model_name`, `remark`) VALUES ('view_model', 'qwen3.7-plus', '识图模型，用于识别简笔画内容');
+
 SET FOREIGN_KEY_CHECKS = 1;
