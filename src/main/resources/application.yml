@@ -42,7 +42,7 @@ oss:
   endpoint: ${OSS_ENDPOINT:oss-cn-hangzhou.aliyuncs.com}
   accessKeyId: ${OSS_ACCESS_KEY_ID:}
   accessKeySecret: ${OSS_ACCESS_KEY_SECRET:}
-  bucketName: ${OSS_BUCKET_NAME:lcj666}
+  bucketName: ${OSS_BUCKET_NAME:paint-ai}
 
 jwt:
   secret: ${JWT_SECRET:DYCvcEKNY2GkbGlZ}

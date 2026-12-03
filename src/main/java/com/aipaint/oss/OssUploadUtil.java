@@ -95,6 +95,21 @@ public class OssUploadUtil {
      */
     private static ByteArrayOutputStream compressImage(BufferedImage image) throws IOException {
 
+        // JPEG 不支持透明通道，带 alpha 的图（如 AI 生成的 PNG）会导致
+        // 原生 JPEG 编码器抛出 Invalid argument to native writeImage，
+        // 这里统一转为 TYPE_INT_RGB 并铺白底
+        BufferedImage rgbImage = image;
+        if (image.getColorModel().hasAlpha()
+                || (image.getType() != BufferedImage.TYPE_INT_RGB
+                && image.getType() != BufferedImage.TYPE_3BYTE_BGR)) {
+            rgbImage = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = rgbImage.createGraphics();
+            g.setColor(java.awt.Color.WHITE);
+            g.fillRect(0, 0, image.getWidth(), image.getHeight());
+            g.drawImage(image, 0, 0, null);
+            g.dispose();
+        }
+
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
         // 获取 JPG writer
@@ -126,7 +141,7 @@ public class OssUploadUtil {
         ImageOutputStream ios = ImageIO.createImageOutputStream(outputStream);
         writer.setOutput(ios);
 
-        writer.write(null, new IIOImage(image, null, null), param);
+        writer.write(null, new IIOImage(rgbImage, null, null), param);
 
         ios.close();
         writer.dispose();
@@ -143,6 +158,10 @@ public class OssUploadUtil {
     public String uploadFromUrl(String imageUrl, String drawType,Long userId) throws Exception {
 
         BufferedImage image = ImageIO.read(new URL(imageUrl));
+        // CMYK JPEG 等不支持的格式会返回 null，直接给出明确错误而不是 NPE
+        if (image == null) {
+            throw new IOException("无法解析图片: " + imageUrl);
+        }
         ByteArrayOutputStream byteArrayOutputStream = compressImage(image);
         ByteArrayInputStream inputStream = new ByteArrayInputStream(byteArrayOutputStream.toByteArray());
 

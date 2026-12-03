@@ -126,6 +126,12 @@
             <artifactId>java-dotenv</artifactId>
             <version>5.1.0</version>
         </dependency>
+        <!-- TwelveMonkeys：增强 ImageIO 解码能力（支持 CMYK JPEG 等原生读不了的格式） -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-jpeg</artifactId>
+            <version>3.9.4</version>
+        </dependency>
     </dependencies>
 
     <build>
